@@ -1,0 +1,6 @@
+[tool.commitizen]
+name = "cz_conventional_commits"
+version = "1.2.0"
+tag_format = ""
+version_files = []
+update_changelog_on_bump = true
