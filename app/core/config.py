@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     DB_PWD: str
     DB_NAME: str
 
+    WEBHOOK_SECRET_KEY: str
+
     @property
     def DATABASE_URL_asyncpg(self):
         return f"postgresql+asyncpg://{self.DB_USER}:{self.DB_PWD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
