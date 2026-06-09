@@ -1,20 +1,25 @@
 import uuid
 
 from app.adapters.rest.dto.user_dto import CreateUserDto, UpdateUserDto, UserDto
+from app.domains.account.account_service_port import AccountServicePort
 from app.domains.user.user import CreateUser, UpdateUser, User
 from app.domains.user.user_service_port import UserServicePort
 
 
 class UserController:
-    def __init__(self, service: UserServicePort):
+    def __init__(self, service: UserServicePort, account_service: AccountServicePort):
         self.service = service
+        self.account_service = account_service
 
     async def get_all(
         self, limit=None, offset=0, search=None
     ) -> tuple[list[UserDto], int]:
         users, total = await self.service.get_all(limit, offset, search)
 
-        user_dtos = [UserDto.from_domain(user) for user in users]
+        user_dtos = []
+        for user in users:
+            accounts = await self.account_service.get_user_accounts(user.id)
+            user_dtos.append(UserDto.from_domain(user, accounts))
 
         return (user_dtos, total)
 

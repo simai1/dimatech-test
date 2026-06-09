@@ -4,6 +4,7 @@ import uuid
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from app.adapters.rest.dto.account_dto import AccountDto
 from app.domains.user.role import RoleEnum
 
 
@@ -12,16 +13,18 @@ class UserDto(BaseModel):
     full_name: str = Field(...)
     email: str = Field(...)
     role: RoleEnum
+    accounts: list[AccountDto] = []
     created_at: datetime.datetime = Field(...)
     updated_at: datetime.datetime = Field(...)
 
     @classmethod
-    def from_domain(cls, model):
+    def from_domain(cls, model, accounts=None):
         return cls(
             id=model.id,
             full_name=model.full_name,
             email=model.email,
             role=model.role,
+            accounts=[AccountDto.from_domain(acc) for acc in (accounts or [])],
             created_at=model.created_at,
             updated_at=model.updated_at,
         )

@@ -1,9 +1,14 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import Enum, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domains.user.role import RoleEnum
+from app.models.base import Base
 
-from . import Base
+if TYPE_CHECKING:
+    from app.models.account import AccountModel
+    from app.models.payment import PaymentModel
 
 
 class UserModel(Base):
@@ -23,6 +28,13 @@ class UserModel(Base):
         nullable=False,
         default=RoleEnum.USER,
     )
+
+    # Relations
+    # ------------------------------------------------------
+    accounts: Mapped[list["AccountModel"]] = relationship(back_populates="user")
+
+    payments: Mapped[list["PaymentModel"]] = relationship(back_populates="user")
+    # ------------------------------------------------------
 
     def as_dict(self):
         return {
