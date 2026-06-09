@@ -19,9 +19,9 @@ class UserModel(Base):
         Enum(
             RoleEnum,
             values_callable=lambda x: [e.value for e in x],
-            nullable=False,
-            default=RoleEnum.USER,
-        )
+        ),
+        nullable=False,
+        default=RoleEnum.USER,
     )
 
     def as_dict(self):

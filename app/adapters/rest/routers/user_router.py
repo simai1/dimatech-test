@@ -56,7 +56,9 @@ async def create_user(
     return await controller.create_user(create_user_dto)
 
 
-@router.patch("/{user_id}", response_model=User, dependencies=[Depends(require_admin)])
+@router.patch(
+    "/{user_id}", response_model=UserDto, dependencies=[Depends(require_admin)]
+)
 async def update_user(
     user_id: uuid.UUID,
     update_user_dto: UpdateUserDto,

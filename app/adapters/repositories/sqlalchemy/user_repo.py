@@ -69,7 +69,7 @@ class UserRepo(UserRepoPort):
         return User(**user_model.as_dict())
 
     async def update(self, user_id: uuid.UUID, update_user: UpdateUser) -> User:
-        user_model = await self.session.get(UserModel, id)
+        user_model = await self.session.get(UserModel, user_id)
         if not user_model:
             raise NotFoundError("user", "id", user_id)
 
