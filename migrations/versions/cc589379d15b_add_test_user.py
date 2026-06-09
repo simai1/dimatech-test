@@ -6,6 +6,7 @@ Create Date: 2026-06-09 22:23:17.112042
 
 """
 
+import uuid
 from typing import Sequence, Union
 
 import sqlalchemy as sa
@@ -25,19 +26,29 @@ def upgrade() -> None:
     """Upgrade schema."""
     conn = op.get_bind()
 
+    user_id = uuid.uuid4()
     user_password = "Test123!@"
     user_hashed = hash(user_password)
     conn.execute(
         sa.text("""
-            INSERT INTO users (full_name, email, password_hash, role)
-            VALUES (:full_name, :email, :password_hash, :role)
+            INSERT INTO users (id, full_name, email, password_hash, role)
+            VALUES (:id, :full_name, :email, :password_hash, :role)
         """),
         {
+            "id": user_id,
             "full_name": "Default User",
             "email": "user@example.com",
             "password_hash": user_hashed,
             "role": RoleEnum.USER.value,
         },
+    )
+
+    conn.execute(
+        sa.text("""
+            INSERT INTO accounts (user_id, balance)
+            VALUES (:user_id, 0)
+        """),
+        {"user_id": user_id},
     )
 
     admin_password = "Admin123!@"
@@ -59,6 +70,13 @@ def upgrade() -> None:
 def downgrade() -> None:
     """Downgrade schema."""
     conn = op.get_bind()
+    conn.execute(
+        sa.text("""
+            DELETE FROM accounts
+            WHERE user_id = (SELECT id FROM users WHERE email = 'user@example.com')
+        """)
+    )
+
     conn.execute(
         sa.text(
             "DELETE FROM users WHERE email IN ('admin@example.com', 'user@example.com')"
