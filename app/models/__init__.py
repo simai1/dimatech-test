@@ -1,3 +1,4 @@
-from sqlalchemy.orm import declarative_base
+from app.models.base import Base
+from app.models.user import UserModel
 
-Base = declarative_base()
+__all__ = ["Base", "UserModel"]
