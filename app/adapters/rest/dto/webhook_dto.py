@@ -7,7 +7,7 @@ class TransactionWebhookDto(BaseModel):
     transaction_id: uuid.UUID = Field(...)
     account_id: uuid.UUID = Field(...)
     user_id: uuid.UUID = Field(...)
-    amount: int = Field(...)
+    amount: int = Field(..., description="В копейках")
     signature: str = Field(...)
 
 
