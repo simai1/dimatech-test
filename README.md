@@ -1,7 +1,7 @@
 # Запуск проекта
 
 ## Требования
-- Python 3.10+
+- Python 3.12
 - Docker и Docker Compose (для запуска в контейнерах)
 - PostgreSQL (для запуска без Docker)
 
