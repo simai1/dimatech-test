@@ -1,0 +1,47 @@
+"""add test user
+
+Revision ID: cc589379d15b
+Revises: 124a5b23ecac
+Create Date: 2026-06-09 22:23:17.112042
+
+"""
+
+from typing import Sequence, Union
+
+import sqlalchemy as sa
+from alembic import op
+
+from app.domains.user.role import RoleEnum
+from app.utils.hash import hash
+
+# revision identifiers, used by Alembic.
+revision: str = "cc589379d15b"
+down_revision: Union[str, Sequence[str], None] = "124a5b23ecac"
+branch_labels: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = None
+
+
+def upgrade() -> None:
+    """Upgrade schema."""
+    conn = op.get_bind()
+
+    admin_password = "Admin123!@"
+    admin_hashed = hash(admin_password)
+    conn.execute(
+        sa.text("""
+            INSERT INTO users (full_name, email, password_hash, role)
+            VALUES (:full_name, :email, :password_hash, :role)
+        """),
+        {
+            "full_name": "Admin User",
+            "email": "admin@example.com",
+            "password_hash": admin_hashed,
+            "role": RoleEnum.ADMIN.value,
+        },
+    )
+
+
+def downgrade() -> None:
+    """Downgrade schema."""
+    conn = op.get_bind()
+    conn.execute(sa.text("DELETE FROM users WHERE email = 'admin@example.com'"))
