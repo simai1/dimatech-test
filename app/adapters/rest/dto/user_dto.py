@@ -50,3 +50,8 @@ class CreateUserDto(BaseModel):
 class UpdateUserDto(BaseModel):
     full_name: str | None = Field(None)
     role: RoleEnum | None = Field(None)
+
+
+class ValidateUserDto(BaseModel):
+    email: EmailStr = Field(...)
+    password: str = Field(...)
